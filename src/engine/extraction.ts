@@ -70,7 +70,11 @@ export function extractBlueprintDeterministically(prompt: string) {
 
   // 3. Team Size extraction
   let teamSize = 4;
-  const teamMatch1 = text.match(/(?:team of|roster of|size of|need|have|with)\s*(\d+)\s*(?:people|members|engineers|person|devs|developers)?/i);
+  // A bare number after "need", "have" or "with" is a team size only when it is
+  // not a duration ("we have 2 weeks" is a timeline, not a team of two).
+  const teamMatch1 = text.match(
+    /(?:team of|roster of|size of|need|have|with)\s*(\d+)\b(?!\s*(?:hours?|hrs?|days?|weeks?|months?|years?)\b)\s*(?:people|members|engineers|person|devs|developers)?/i
+  );
   const teamMatch2 = text.match(/(\d+)\s*(?:people|members|engineers|person|devs|developers)/i);
 
   if (teamMatch2) {
@@ -110,7 +114,8 @@ export function extractBlueprintDeterministically(prompt: string) {
   if (/\b(?:ux|user experience|accessibility|design system|figma|neurodivergent)\b/i.test(text)) {
     addCap("UX", "Critical");
   }
-  if (/\b(?:product|pm|agile|roadmap|strategy)\b/i.test(text)) {
+  // "pm" counts as product management, but not as a time of day ("5 pm").
+  if (/\b(?:product|agile|roadmap|strategy)\b|(?<![\d:]\s?)\bpm\b/i.test(text)) {
     addCap("Product", "Important");
   }
 
