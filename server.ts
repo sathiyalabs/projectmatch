@@ -4,7 +4,7 @@ import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type } from "@google/genai";
 
-import { extractBlueprintDeterministically } from "./src/engine/extraction";
+import { extractBlueprintDeterministically, validateExtractionPrompt } from "./src/engine/extraction";
 
 dotenv.config();
 
@@ -31,9 +31,10 @@ function getGenAI(): GoogleGenAI | null {
 
 // AI Project Blueprint Extraction Endpoint
 app.post("/api/extract-blueprint", async (req, res) => {
-  const { prompt } = req.body;
-  if (!prompt || typeof prompt !== "string") {
-    res.status(400).json({ error: "Missing or invalid prompt string." });
+  const prompt = req.body?.prompt;
+  const promptError = validateExtractionPrompt(prompt);
+  if (promptError) {
+    res.status(400).json({ error: promptError });
     return;
   }
 

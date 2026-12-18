@@ -1,3 +1,18 @@
+// Longest project brief the extraction endpoint accepts. Real briefs are a few
+// sentences; anything longer only adds Gemini tokens on the server's key.
+export const MAX_PROMPT_CHARS = 2000;
+
+/** Returns an error message for an unusable prompt, or null when it is fine. */
+export function validateExtractionPrompt(prompt: unknown): string | null {
+  if (typeof prompt !== "string" || !prompt.trim()) {
+    return "Missing or invalid prompt string.";
+  }
+  if (prompt.length > MAX_PROMPT_CHARS) {
+    return `Project description must be ${MAX_PROMPT_CHARS} characters or fewer.`;
+  }
+  return null;
+}
+
 // Helper for robust deterministic extraction from prompt when Gemini is not configured or in fallback
 export function extractBlueprintDeterministically(prompt: string) {
   const text = prompt.trim();
@@ -70,7 +85,11 @@ export function extractBlueprintDeterministically(prompt: string) {
 
   // 3. Team Size extraction
   let teamSize = 4;
-  const teamMatch1 = text.match(/(?:team of|roster of|size of|need|have|with)\s*(\d+)\s*(?:people|members|engineers|person|devs|developers)?/i);
+  // A bare number after "need", "have" or "with" is a team size only when it is
+  // not a duration ("we have 2 weeks" is a timeline, not a team of two).
+  const teamMatch1 = text.match(
+    /(?:team of|roster of|size of|need|have|with)\s*(\d+)\b(?!\s*(?:hours?|hrs?|days?|weeks?|months?|years?)\b)\s*(?:people|members|engineers|person|devs|developers)?/i
+  );
   const teamMatch2 = text.match(/(\d+)\s*(?:people|members|engineers|person|devs|developers)/i);
 
   if (teamMatch2) {
@@ -110,7 +129,8 @@ export function extractBlueprintDeterministically(prompt: string) {
   if (/\b(?:ux|user experience|accessibility|design system|figma|neurodivergent)\b/i.test(text)) {
     addCap("UX", "Critical");
   }
-  if (/\b(?:product|pm|agile|roadmap|strategy)\b/i.test(text)) {
+  // "pm" counts as product management, but not as a time of day ("5 pm").
+  if (/\b(?:product|agile|roadmap|strategy)\b|(?<![\d:]\s?)\bpm\b/i.test(text)) {
     addCap("Product", "Important");
   }
 
