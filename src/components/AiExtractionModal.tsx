@@ -3,6 +3,7 @@ import { ProjectBlueprint } from '../types';
 import { Sparkles, X, ArrowRight, AlertCircle, Loader2, Wand2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { DEMO_PROJECT_BLUEPRINT } from '../engine/seedData';
+import { MAX_PROMPT_CHARS } from '../engine/extraction';
 
 interface AiExtractionModalProps {
   isOpen: boolean;
@@ -185,6 +186,7 @@ export const AiExtractionModal: React.FC<AiExtractionModalProps> = ({
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               rows={4}
+              maxLength={MAX_PROMPT_CHARS}
               placeholder="e.g. We are building an AI-powered campus assistant for a 24-hour hackathon..."
               className="w-full rounded-2xl border border-white/10 bg-white/5 p-3.5 text-xs text-white placeholder:text-gray-500 focus:border-indigo-500 focus:bg-white/10 focus:outline-hidden leading-relaxed"
             />

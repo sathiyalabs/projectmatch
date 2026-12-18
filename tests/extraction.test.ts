@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { extractBlueprintDeterministically as extract } from "../src/engine/extraction";
+import {
+  extractBlueprintDeterministically as extract,
+  MAX_PROMPT_CHARS,
+  validateExtractionPrompt,
+} from "../src/engine/extraction";
 
 test("ordinary words do not create artificial AI, API or ML requirements", () => {
   const result = extract("Build a retail website with email signup and rapid checkout");
@@ -34,4 +38,12 @@ test("a time of day does not add a Product requirement", () => {
   assert.ok(!extract("Build a recipe website, demo at 5 pm on Friday").requiredCapabilities.includes("Product"));
   assert.ok(!extract("Build a recipe website, demo at 5:30pm").requiredCapabilities.includes("Product"));
   assert.ok(extract("Build a roadmap tool and we need a PM").requiredCapabilities.includes("Product"));
+});
+
+test("the extraction endpoint refuses empty and oversized prompts", () => {
+  assert.equal(validateExtractionPrompt("Build a campus app"), null);
+  assert.ok(validateExtractionPrompt(undefined));
+  assert.ok(validateExtractionPrompt("   "));
+  assert.equal(validateExtractionPrompt("a".repeat(MAX_PROMPT_CHARS)), null);
+  assert.ok(validateExtractionPrompt("a".repeat(MAX_PROMPT_CHARS + 1)));
 });

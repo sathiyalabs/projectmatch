@@ -1,3 +1,18 @@
+// Longest project brief the extraction endpoint accepts. Real briefs are a few
+// sentences; anything longer only adds Gemini tokens on the server's key.
+export const MAX_PROMPT_CHARS = 2000;
+
+/** Returns an error message for an unusable prompt, or null when it is fine. */
+export function validateExtractionPrompt(prompt: unknown): string | null {
+  if (typeof prompt !== "string" || !prompt.trim()) {
+    return "Missing or invalid prompt string.";
+  }
+  if (prompt.length > MAX_PROMPT_CHARS) {
+    return `Project description must be ${MAX_PROMPT_CHARS} characters or fewer.`;
+  }
+  return null;
+}
+
 // Helper for robust deterministic extraction from prompt when Gemini is not configured or in fallback
 export function extractBlueprintDeterministically(prompt: string) {
   const text = prompt.trim();

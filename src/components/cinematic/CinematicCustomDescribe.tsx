@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ProjectBlueprint } from '../../types';
 import { Sparkles, ArrowRight, Loader2, AlertCircle, Edit3, Compass, Flame } from 'lucide-react';
+import { MAX_PROMPT_CHARS } from '../../engine/extraction';
 
 interface CinematicCustomDescribeProps {
   onBlueprintExtracted: (blueprint: ProjectBlueprint) => void;
@@ -270,6 +271,7 @@ export const CinematicCustomDescribe: React.FC<CinematicCustomDescribeProps> = (
 
           <textarea
             rows={5}
+            maxLength={MAX_PROMPT_CHARS}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Describe your project in your own words..."
