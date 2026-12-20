@@ -1,5 +1,7 @@
 # ProjectMatch
 
+[![CI](https://github.com/sathiyalabs/projectmatch/actions/workflows/ci.yml/badge.svg)](https://github.com/sathiyalabs/projectmatch/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A team-building prototype for hackathons. Give it a project and a team, then simulate adding a teammate to see which gaps they cover and how the team score changes.
 
 ## Try the guided demo
